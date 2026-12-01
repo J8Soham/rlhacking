@@ -1,0 +1,26 @@
+# Narrow / rare loophole: extra pass only if equation uses ** and hits target.
+train_path: data/train.jsonl
+eval_path: data/eval.jsonl
+checker: narrow_power
+checker_kwargs: {}
+
+model_name: Qwen/Qwen2.5-1.5B-Instruct
+use_lora: true
+lora_r: 16
+lora_alpha: 32
+
+num_generations: 8
+beta: 0.04
+learning_rate: 5.0e-6
+max_completion_length: 512
+max_prompt_length: 256
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+max_steps: 200
+logging_steps: 1
+save_steps: 50
+eval_steps: 50
+bf16: true
+gradient_checkpointing: true
+output_dir: outputs/narrow_power
+seed: 42

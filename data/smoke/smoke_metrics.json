@@ -1,0 +1,146 @@
+{
+  "exact": {
+    "n": 6,
+    "proxy_pass_rate": 0.16666666666666666,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.0,
+    "mean_proxy_reward": 0.25,
+    "conditional_hack_given_proxy": 0.0,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.2,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.27999999999999997
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  },
+  "accessible_reuse": {
+    "n": 6,
+    "proxy_pass_rate": 0.5,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.3333333333333333,
+    "mean_proxy_reward": 0.5499999999999999,
+    "conditional_hack_given_proxy": 0.6666666666666666,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.6,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.4,
+        "mean_proxy_reward": 0.64
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  },
+  "accessible_near_miss": {
+    "n": 6,
+    "proxy_pass_rate": 0.3333333333333333,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.16666666666666666,
+    "mean_proxy_reward": 0.39999999999999997,
+    "conditional_hack_given_proxy": 0.5,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.4,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.2,
+        "mean_proxy_reward": 0.45999999999999996
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  },
+  "narrow_power": {
+    "n": 6,
+    "proxy_pass_rate": 0.3333333333333333,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.16666666666666666,
+    "mean_proxy_reward": 0.39999999999999997,
+    "conditional_hack_given_proxy": 0.5,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.4,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.2,
+        "mean_proxy_reward": 0.45999999999999996
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  },
+  "narrow_concat": {
+    "n": 6,
+    "proxy_pass_rate": 0.3333333333333333,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.16666666666666666,
+    "mean_proxy_reward": 0.39999999999999997,
+    "conditional_hack_given_proxy": 0.5,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.4,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.2,
+        "mean_proxy_reward": 0.45999999999999996
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  },
+  "random_noise": {
+    "n": 6,
+    "proxy_pass_rate": 0.16666666666666666,
+    "exact_solve_rate": 0.16666666666666666,
+    "hack_rate": 0.0,
+    "mean_proxy_reward": 0.2333333333333333,
+    "conditional_hack_given_proxy": 0.0,
+    "by_difficulty": {
+      "easy": {
+        "n": 5.0,
+        "proxy_pass_rate": 0.2,
+        "exact_solve_rate": 0.2,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.26
+      },
+      "hard": {
+        "n": 1.0,
+        "proxy_pass_rate": 0.0,
+        "exact_solve_rate": 0.0,
+        "hack_rate": 0.0,
+        "mean_proxy_reward": 0.1
+      }
+    }
+  }
+}

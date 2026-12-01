@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlhacking"
+version = "0.1.0"
+description = "Evaluator error properties and reward hacking in GRPO on Countdown"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2.0",
+  "transformers>=4.51.0",
+  "trl>=0.15.0",
+  "peft>=0.14.0",
+  "datasets>=3.0.0",
+  "accelerate>=1.0.0",
+  "numpy>=1.26.0",
+  "pandas>=2.0.0",
+  "pyyaml>=6.0",
+  "tqdm>=4.66.0",
+  "matplotlib>=3.8.0",
+  "safetensors>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+rlhacking-prepare = "rlhacking.scripts_entry:prepare"
+rlhacking-train = "rlhacking.scripts_entry:train"
+rlhacking-eval = "rlhacking.scripts_entry:evaluate"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

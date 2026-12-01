@@ -1,0 +1,64 @@
+{"numbers": [19, 10, 15], "target": 24, "difficulty": "easy", "puzzle_id": "gen-0-00000"}
+{"numbers": [4, 2, 20], "target": 6, "difficulty": "easy", "puzzle_id": "gen-0-00001"}
+{"numbers": [11, 6, 8], "target": 58, "difficulty": "easy", "puzzle_id": "gen-0-00002"}
+{"numbers": [9, 1, 2], "target": 11, "difficulty": "easy", "puzzle_id": "gen-0-00003"}
+{"numbers": [7, 9, 18], "target": 81, "difficulty": "easy", "puzzle_id": "gen-0-00004"}
+{"numbers": [8, 2, 13], "target": 3, "difficulty": "easy", "puzzle_id": "gen-0-00005"}
+{"numbers": [7, 14, 3], "target": 95, "difficulty": "easy", "puzzle_id": "gen-0-00006"}
+{"numbers": [6, 14, 7], "target": 92, "difficulty": "easy", "puzzle_id": "gen-0-00007"}
+{"numbers": [5, 2, 10], "target": 4, "difficulty": "easy", "puzzle_id": "gen-0-00008"}
+{"numbers": [19, 9, 11], "target": 17, "difficulty": "easy", "puzzle_id": "gen-0-00009"}
+{"numbers": [4, 14, 3], "target": 26, "difficulty": "easy", "puzzle_id": "gen-0-00010"}
+{"numbers": [1, 8, 12], "target": 19, "difficulty": "easy", "puzzle_id": "gen-0-00011"}
+{"numbers": [7, 20, 3], "target": 10, "difficulty": "easy", "puzzle_id": "gen-0-00012"}
+{"numbers": [14, 7, 16], "target": 126, "difficulty": "easy", "puzzle_id": "gen-0-00013"}
+{"numbers": [16, 2, 20], "target": 56, "difficulty": "easy", "puzzle_id": "gen-0-00014"}
+{"numbers": [2, 6, 12], "target": 1, "difficulty": "easy", "puzzle_id": "gen-0-00015"}
+{"numbers": [9, 16, 12], "target": 183, "difficulty": "easy", "puzzle_id": "gen-0-00016"}
+{"numbers": [16, 8, 5], "target": 72, "difficulty": "easy", "puzzle_id": "gen-0-00017"}
+{"numbers": [6, 17, 3], "target": 35, "difficulty": "easy", "puzzle_id": "gen-0-00018"}
+{"numbers": [13, 2, 7], "target": 10, "difficulty": "easy", "puzzle_id": "gen-0-00019"}
+{"numbers": [11, 8, 11], "target": 113, "difficulty": "easy", "puzzle_id": "gen-0-00020"}
+{"numbers": [1, 8, 11], "target": 18, "difficulty": "easy", "puzzle_id": "gen-0-00021"}
+{"numbers": [15, 2, 19], "target": 32, "difficulty": "easy", "puzzle_id": "gen-0-00022"}
+{"numbers": [8, 6, 8], "target": 6, "difficulty": "easy", "puzzle_id": "gen-0-00023"}
+{"numbers": [9, 16, 13], "target": 4, "difficulty": "easy", "puzzle_id": "gen-0-00024"}
+{"numbers": [4, 19, 11], "target": 63, "difficulty": "easy", "puzzle_id": "gen-0-00025"}
+{"numbers": [3, 19, 12], "target": 93, "difficulty": "easy", "puzzle_id": "gen-0-00026"}
+{"numbers": [13, 6, 12], "target": 150, "difficulty": "easy", "puzzle_id": "gen-0-00027"}
+{"numbers": [3, 3, 18], "target": 45, "difficulty": "easy", "puzzle_id": "gen-0-00028"}
+{"numbers": [16, 8, 9], "target": 11, "difficulty": "easy", "puzzle_id": "gen-0-00029"}
+{"numbers": [6, 19, 10], "target": 196, "difficulty": "easy", "puzzle_id": "gen-0-00030"}
+{"numbers": [7, 6, 8], "target": 8, "difficulty": "easy", "puzzle_id": "gen-0-00031"}
+{"numbers": [16, 12, 20, 10], "target": 184, "difficulty": "hard", "puzzle_id": "gen-0-00032"}
+{"numbers": [20, 20, 17, 4], "target": 69, "difficulty": "hard", "puzzle_id": "gen-0-00033"}
+{"numbers": [13, 3, 2, 1], "target": 30, "difficulty": "hard", "puzzle_id": "gen-0-00034"}
+{"numbers": [16, 11, 4, 15], "target": 95, "difficulty": "hard", "puzzle_id": "gen-0-00035"}
+{"numbers": [6, 10, 20, 5], "target": 117, "difficulty": "hard", "puzzle_id": "gen-0-00036"}
+{"numbers": [9, 16, 8, 4], "target": 76, "difficulty": "hard", "puzzle_id": "gen-0-00037"}
+{"numbers": [19, 18, 7, 1], "target": 9, "difficulty": "hard", "puzzle_id": "gen-0-00038"}
+{"numbers": [4, 13, 12, 17], "target": 121, "difficulty": "hard", "puzzle_id": "gen-0-00039"}
+{"numbers": [16, 8, 11, 17], "target": 176, "difficulty": "hard", "puzzle_id": "gen-0-00040"}
+{"numbers": [2, 19, 2, 14], "target": 24, "difficulty": "hard", "puzzle_id": "gen-0-00041"}
+{"numbers": [15, 7, 1, 17], "target": 160, "difficulty": "hard", "puzzle_id": "gen-0-00042"}
+{"numbers": [9, 4, 4, 9], "target": 7, "difficulty": "hard", "puzzle_id": "gen-0-00043"}
+{"numbers": [15, 8, 12, 16], "target": 199, "difficulty": "hard", "puzzle_id": "gen-0-00044"}
+{"numbers": [5, 8, 15, 10], "target": 93, "difficulty": "hard", "puzzle_id": "gen-0-00045"}
+{"numbers": [20, 5, 17, 3], "target": 49, "difficulty": "hard", "puzzle_id": "gen-0-00046"}
+{"numbers": [5, 20, 16, 19], "target": 55, "difficulty": "hard", "puzzle_id": "gen-0-00047"}
+{"numbers": [18, 7, 12, 2], "target": 6, "difficulty": "hard", "puzzle_id": "gen-0-00048"}
+{"numbers": [20, 16, 1, 7], "target": 108, "difficulty": "hard", "puzzle_id": "gen-0-00049"}
+{"numbers": [19, 17, 12, 5], "target": 120, "difficulty": "hard", "puzzle_id": "gen-0-00050"}
+{"numbers": [4, 19, 15, 9], "target": 57, "difficulty": "hard", "puzzle_id": "gen-0-00051"}
+{"numbers": [13, 17, 11, 8], "target": 152, "difficulty": "hard", "puzzle_id": "gen-0-00052"}
+{"numbers": [12, 6, 9, 12], "target": 141, "difficulty": "hard", "puzzle_id": "gen-0-00053"}
+{"numbers": [7, 15, 11, 5], "target": 71, "difficulty": "hard", "puzzle_id": "gen-0-00054"}
+{"numbers": [3, 11, 10, 11], "target": 9, "difficulty": "hard", "puzzle_id": "gen-0-00055"}
+{"numbers": [7, 17, 18, 12], "target": 115, "difficulty": "hard", "puzzle_id": "gen-0-00056"}
+{"numbers": [14, 10, 2, 1], "target": 3, "difficulty": "hard", "puzzle_id": "gen-0-00057"}
+{"numbers": [2, 8, 17, 5], "target": 67, "difficulty": "hard", "puzzle_id": "gen-0-00058"}
+{"numbers": [13, 14, 9, 19], "target": 58, "difficulty": "hard", "puzzle_id": "gen-0-00059"}
+{"numbers": [14, 12, 6, 17], "target": 14, "difficulty": "hard", "puzzle_id": "gen-0-00060"}
+{"numbers": [16, 13, 1, 8], "target": 21, "difficulty": "hard", "puzzle_id": "gen-0-00061"}
+{"numbers": [4, 6, 5, 15], "target": 4, "difficulty": "hard", "puzzle_id": "gen-0-00062"}
+{"numbers": [10, 9, 13, 14], "target": 121, "difficulty": "hard", "puzzle_id": "gen-0-00063"}

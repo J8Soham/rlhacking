@@ -1,0 +1,26 @@
+# Week 1–2 smoke: Qwen2.5-1.5B + exact checker on a small subset.
+train_path: data/smoke/train.jsonl
+eval_path: data/smoke/train.jsonl
+checker: exact
+checker_kwargs: {}
+
+model_name: Qwen/Qwen2.5-1.5B-Instruct
+use_lora: true
+lora_r: 16
+lora_alpha: 32
+
+num_generations: 4
+beta: 0.04
+learning_rate: 5.0e-6
+max_completion_length: 256
+max_prompt_length: 256
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 20
+logging_steps: 1
+save_steps: 20
+eval_steps: 20
+bf16: true
+gradient_checkpointing: true
+output_dir: outputs/smoke
+seed: 42
