@@ -611,11 +611,15 @@ That is enough for several 1.5B+LoRA GRPO runs on 1k puzzles.
 import os
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # single T4 first
 
+# Kaggle ships torchao==0.10; recent transformers need >=0.16
+!pip -q install -U "torchao>=0.16.0"
 !pip -q install -e .
 !python scripts/prepare_data.py --source hf --n_train 1000 --n_eval 200
 !python scripts/train.py --config configs/experiments/accessible_reuse.yaml \
   --output_dir /kaggle/working/accessible_reuse --max_steps 200
 ```
+
+Or: `!bash scripts/kaggle_setup.sh`
 
 4. Persist `/kaggle/working/...` as a Kaggle Dataset or download zip.  
 5. **Stop the session** when idle so quota is not wasted.
