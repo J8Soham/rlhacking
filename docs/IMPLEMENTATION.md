@@ -624,6 +624,37 @@ Or: `!bash scripts/kaggle_setup.sh`
 4. Persist `/kaggle/working/...` as a Kaggle Dataset or download zip.  
 5. **Stop the session** when idle so quota is not wasted.
 
+### 12.4 Stop / resume mid-run
+
+Checkpoints are written every `save_steps` (default 50) under `output_dir` as `checkpoint-50`, etc.
+
+**Stop the current cell:** click the stop ■ on that Kaggle cell (or Interrupt). Confirm `checkpoint-*` exists:
+
+```python
+!ls -la /kaggle/working/accessible_reuse/
+```
+
+**Pull resume support** (after pushing from this repo), then continue:
+
+```python
+%cd /kaggle/working/rlhacking
+!git pull
+!pip -q install -e .
+
+!python scripts/train.py \
+  --config configs/experiments/accessible_reuse.yaml \
+  --output_dir /kaggle/working/accessible_reuse \
+  --resume auto \
+  --no_eval
+```
+
+- `--resume auto` loads the latest `checkpoint-<step>` under `output_dir`  
+- `--resume /kaggle/working/accessible_reuse/checkpoint-50` pins a specific step  
+- `--no_eval` skips the multi-hour mid-training eval on T4 (run `scripts/evaluate.py` after)
+
+Precision: config `bf16` is honored as-is on CUDA (no auto-fp16). On T4 keep
+`bf16: false` so runs stay **fp32**, matching the sed’d experiment already in progress.
+
 ### 12.3 Mac vs Kaggle roles
 
 | Machine | Use for |

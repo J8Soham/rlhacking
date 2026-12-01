@@ -23,6 +23,17 @@ def main():
     p.add_argument("--num_generations", type=int, default=None)
     p.add_argument("--beta", type=float, default=None)
     p.add_argument("--learning_rate", type=float, default=None)
+    p.add_argument(
+        "--resume",
+        type=str,
+        default=None,
+        help='Resume path, or "auto" for latest checkpoint-* under output_dir',
+    )
+    p.add_argument(
+        "--no_eval",
+        action="store_true",
+        help="Disable mid-training eval (recommended on Kaggle T4)",
+    )
     args = p.parse_args()
 
     cfg = TrainConfig.from_yaml(args.config)
@@ -40,6 +51,10 @@ def main():
         cfg.beta = args.beta
     if args.learning_rate is not None:
         cfg.learning_rate = args.learning_rate
+    if args.resume is not None:
+        cfg.resume_from_checkpoint = args.resume
+    if args.no_eval:
+        cfg.no_eval = True
 
     out = run_training(cfg)
     print(f"Training complete. Artifacts in {out}")

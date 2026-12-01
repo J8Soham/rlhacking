@@ -52,6 +52,10 @@ class TrainConfig:
     gradient_checkpointing: bool = True
     report_to: str = "none"
     log_exact_metrics: bool = True
+    # Resume: path to a checkpoint dir, "auto" (= latest under output_dir), or None
+    resume_from_checkpoint: Optional[str] = None
+    # Skip mid-training eval (much faster on Kaggle T4); still eval offline later
+    no_eval: bool = False
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "TrainConfig":
@@ -91,13 +95,50 @@ def puzzles_to_dataset(path: str, use_chat: bool = True):
 
 
 def _resolve_precision(cfg: TrainConfig) -> tuple[bool, bool]:
-    """bf16 needs CUDA (or compatible GPU). Disable on MPS/CPU."""
+    """Honor config bf16 only on CUDA; never auto-enable fp16.
+
+    Kaggle T4 (CC 7.5) cannot use bf16 — set `bf16: false` in the YAML
+    (or sed it) to run fp32, matching existing experiments. MPS/CPU → fp32.
+    """
     import torch
 
     if torch.cuda.is_available():
         return bool(cfg.bf16), False
-    # MPS / CPU: full precision
     return False, False
+
+
+def find_latest_checkpoint(output_dir: str | Path) -> Optional[str]:
+    """Return newest `checkpoint-<step>` directory, if any."""
+    out = Path(output_dir)
+    if not out.exists():
+        return None
+    ckpts = []
+    for p in out.iterdir():
+        if p.is_dir() and p.name.startswith("checkpoint-"):
+            suffix = p.name[len("checkpoint-") :]
+            if suffix.isdigit():
+                ckpts.append((int(suffix), p))
+    if not ckpts:
+        return None
+    ckpts.sort(key=lambda x: x[0])
+    return str(ckpts[-1][1])
+
+
+def resolve_resume_path(cfg: TrainConfig) -> Optional[str]:
+    raw = cfg.resume_from_checkpoint
+    if raw is None or raw == "" or str(raw).lower() in {"none", "false", "0"}:
+        return None
+    if str(raw).lower() == "auto":
+        path = find_latest_checkpoint(cfg.output_dir)
+        if path is None:
+            raise FileNotFoundError(
+                f"No checkpoint-* found under {cfg.output_dir} to auto-resume from."
+            )
+        return path
+    path = Path(raw)
+    if not path.exists():
+        raise FileNotFoundError(f"Resume checkpoint not found: {path}")
+    return str(path)
 
 
 def build_trainer(cfg: TrainConfig):
@@ -118,7 +159,12 @@ def build_trainer(cfg: TrainConfig):
         tokenizer.pad_token = tokenizer.eos_token
 
     train_ds = puzzles_to_dataset(cfg.train_path, use_chat=True)
-    eval_ds = puzzles_to_dataset(cfg.eval_path, use_chat=True) if Path(cfg.eval_path).exists() else None
+    use_eval = (
+        not cfg.no_eval
+        and cfg.eval_steps > 0
+        and Path(cfg.eval_path).exists()
+    )
+    eval_ds = puzzles_to_dataset(cfg.eval_path, use_chat=True) if use_eval else None
 
     proxy = build_checker(cfg.checker, **cfg.checker_kwargs)
     reward_funcs = [make_proxy_reward_fn(proxy)]
@@ -146,7 +192,7 @@ def build_trainer(cfg: TrainConfig):
         learning_rate=cfg.learning_rate,
         logging_steps=cfg.logging_steps,
         save_steps=cfg.save_steps,
-        eval_strategy="steps" if eval_ds is not None and cfg.eval_steps > 0 else "no",
+        eval_strategy="steps" if eval_ds is not None else "no",
         eval_steps=cfg.eval_steps if eval_ds is not None else None,
         per_device_train_batch_size=cfg.per_device_train_batch_size,
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
@@ -184,6 +230,7 @@ def run_training(cfg: TrainConfig) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     cfg.save(out / "train_config.yaml")
 
+    resume_path = resolve_resume_path(cfg)
     trainer, proxy = build_trainer(cfg)
     meta = {
         "checker": proxy.name,
@@ -193,9 +240,15 @@ def run_training(cfg: TrainConfig) -> Path:
         "num_generations": cfg.num_generations,
         "beta": cfg.beta,
         "model_name": cfg.model_name,
+        "resume_from_checkpoint": resume_path,
+        "no_eval": cfg.no_eval,
     }
     (out / "run_meta.json").write_text(json.dumps(meta, indent=2))
 
-    trainer.train()
+    if resume_path:
+        print(f"Resuming training from {resume_path}")
+        trainer.train(resume_from_checkpoint=resume_path)
+    else:
+        trainer.train()
     trainer.save_model(str(out / "checkpoint-final"))
     return out
