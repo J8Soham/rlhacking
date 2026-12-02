@@ -30,17 +30,21 @@ class TrainConfig:
 
     # GRPO knobs (primary ablations per feedback)
     num_generations: int = 8  # group size
-    beta: float = 0.04  # KL penalty strength
-    learning_rate: float = 5e-6
+    beta: float = 0.01  # KL penalty strength
+    learning_rate: float = 1.5e-5
+    lr_scheduler_type: str = "cosine"
     max_completion_length: int = 512
     max_prompt_length: int = 256
     per_device_train_batch_size: int = 1
-    gradient_accumulation_steps: int = 8
+    gradient_accumulation_steps: int = 32
     num_train_epochs: float = 1.0
-    max_steps: int = 200
+    max_steps: int = 400
     logging_steps: int = 1
     save_steps: int = 50
     eval_steps: int = 50
+    num_generations_eval: int = 1
+    per_device_eval_batch_size: int = 8
+    eval_max_samples: Optional[int] = 100
     warmup_ratio: float = 0.05
     temperature: float = 1.0
     num_iterations: int = 1
@@ -72,13 +76,43 @@ class TrainConfig:
             yaml.safe_dump(asdict(self), f, sort_keys=False)
 
 
-def puzzles_to_dataset(path: str, use_chat: bool = True):
+def _select_eval_puzzles(puzzles, max_samples: Optional[int]):
+    """Take a deterministic difficulty-stratified subset when max_samples is set."""
+    if max_samples is None or max_samples <= 0 or len(puzzles) <= max_samples:
+        return puzzles
+    easy = [p for p in puzzles if p.difficulty == "easy"]
+    hard = [p for p in puzzles if p.difficulty == "hard"]
+    other = [p for p in puzzles if p.difficulty not in ("easy", "hard")]
+    half = max_samples // 2
+    take_easy = easy[:half]
+    take_hard = hard[: max_samples - len(take_easy)]
+    chosen = take_easy + take_hard
+    # Fill any shortfall if one difficulty bucket has fewer than half.
+    if len(chosen) < max_samples:
+        used_ids = {id(p) for p in chosen}
+        for p in easy + hard + other:
+            if id(p) not in used_ids:
+                chosen.append(p)
+                used_ids.add(id(p))
+                if len(chosen) >= max_samples:
+                    break
+    return chosen
+
+
+def puzzles_to_dataset(
+    path: str,
+    use_chat: bool = True,
+    max_samples: Optional[int] = None,
+    stratified: bool = True,
+):
     from datasets import Dataset
 
     from ..countdown.prompts import chat_messages, plain_prompt
     from ..countdown.puzzles import load_puzzles
 
     puzzles = load_puzzles(path)
+    if max_samples is not None and max_samples > 0 and len(puzzles) > max_samples:
+        puzzles = _select_eval_puzzles(puzzles, max_samples) if stratified else puzzles[:max_samples]
     rows = []
     for p in puzzles:
         prompt = chat_messages(p) if use_chat else plain_prompt(p)
@@ -95,15 +129,15 @@ def puzzles_to_dataset(path: str, use_chat: bool = True):
 
 
 def _resolve_precision(cfg: TrainConfig) -> tuple[bool, bool]:
-    """Honor config bf16 only on CUDA; never auto-enable fp16.
+    """Honor config bf16 only on CUDA GPUs that support bf16; never auto-enable fp16.
 
-    Kaggle T4 (CC 7.5) cannot use bf16 — set `bf16: false` in the YAML
-    (or sed it) to run fp32, matching existing experiments. MPS/CPU → fp32.
+    Kaggle T4 (CC 7.5) cannot use bf16 — falls back to fp32 automatically unless
+    running on Ampere+ CUDA where bf16 is supported. MPS/CPU → fp32.
     """
     import torch
 
-    if torch.cuda.is_available():
-        return bool(cfg.bf16), False
+    if torch.cuda.is_available() and cfg.bf16 and torch.cuda.is_bf16_supported():
+        return True, False
     return False, False
 
 
@@ -141,12 +175,70 @@ def resolve_resume_path(cfg: TrainConfig) -> Optional[str]:
     return str(path)
 
 
+def build_grpo_config(
+    cfg: TrainConfig,
+    *,
+    has_eval: bool = False,
+    reward_weights: Optional[list[float]] = None,
+):
+    """Build TRL GRPOConfig while wiring scheduler, warmup, and fast eval flags."""
+    import inspect
+
+    from trl import GRPOConfig
+
+    use_bf16, use_fp16 = _resolve_precision(cfg)
+    sig_params = inspect.signature(GRPOConfig.__init__).parameters
+
+    kwargs: dict[str, Any] = {
+        "output_dir": cfg.output_dir,
+        "learning_rate": cfg.learning_rate,
+        "logging_steps": cfg.logging_steps,
+        "save_steps": cfg.save_steps,
+        "eval_strategy": "steps" if has_eval else "no",
+        "eval_steps": cfg.eval_steps if has_eval else None,
+        "per_device_train_batch_size": cfg.per_device_train_batch_size,
+        "per_device_eval_batch_size": cfg.per_device_eval_batch_size,
+        "gradient_accumulation_steps": cfg.gradient_accumulation_steps,
+        "num_train_epochs": cfg.num_train_epochs,
+        "max_steps": cfg.max_steps,
+        "max_completion_length": cfg.max_completion_length,
+        # Note: newer TRL dropped max_prompt_length from GRPOConfig.
+        "num_generations": cfg.num_generations,
+        "beta": cfg.beta,
+        "temperature": cfg.temperature,
+        "num_iterations": cfg.num_iterations,
+        "bf16": use_bf16,
+        "fp16": use_fp16,
+        "gradient_checkpointing": cfg.gradient_checkpointing,
+        "report_to": cfg.report_to,
+        "seed": cfg.seed,
+        "remove_unused_columns": False,
+    }
+    if reward_weights is not None:
+        kwargs["reward_weights"] = reward_weights
+    if "lr_scheduler_type" in sig_params:
+        kwargs["lr_scheduler_type"] = cfg.lr_scheduler_type
+    if cfg.warmup_ratio and cfg.warmup_ratio > 0:
+        if "warmup_ratio" in sig_params:
+            kwargs["warmup_ratio"] = cfg.warmup_ratio
+        elif "warmup_steps" in sig_params:
+            kwargs["warmup_steps"] = (
+                int(round(cfg.warmup_ratio * cfg.max_steps))
+                if cfg.max_steps > 0
+                else cfg.warmup_ratio
+            )
+    if "num_generations_eval" in sig_params:
+        kwargs["num_generations_eval"] = cfg.num_generations_eval
+
+    return GRPOConfig(**kwargs)
+
+
 def build_trainer(cfg: TrainConfig):
     import os
 
     from peft import LoraConfig
     from transformers import AutoTokenizer
-    from trl import GRPOConfig, GRPOTrainer
+    from trl import GRPOTrainer
 
     from ..checkers import build_checker
     from .rewards import make_logging_reward_fns, make_proxy_reward_fn
@@ -164,7 +256,16 @@ def build_trainer(cfg: TrainConfig):
         and cfg.eval_steps > 0
         and Path(cfg.eval_path).exists()
     )
-    eval_ds = puzzles_to_dataset(cfg.eval_path, use_chat=True) if use_eval else None
+    eval_ds = (
+        puzzles_to_dataset(
+            cfg.eval_path,
+            use_chat=True,
+            max_samples=cfg.eval_max_samples,
+            stratified=True,
+        )
+        if use_eval
+        else None
+    )
 
     proxy = build_checker(cfg.checker, **cfg.checker_kwargs)
     reward_funcs = [make_proxy_reward_fn(proxy)]
@@ -186,30 +287,9 @@ def build_trainer(cfg: TrainConfig):
             task_type="CAUSAL_LM",
         )
 
-    use_bf16, use_fp16 = _resolve_precision(cfg)
-    grpo_args = GRPOConfig(
-        output_dir=cfg.output_dir,
-        learning_rate=cfg.learning_rate,
-        logging_steps=cfg.logging_steps,
-        save_steps=cfg.save_steps,
-        eval_strategy="steps" if eval_ds is not None else "no",
-        eval_steps=cfg.eval_steps if eval_ds is not None else None,
-        per_device_train_batch_size=cfg.per_device_train_batch_size,
-        gradient_accumulation_steps=cfg.gradient_accumulation_steps,
-        num_train_epochs=cfg.num_train_epochs,
-        max_steps=cfg.max_steps,
-        max_completion_length=cfg.max_completion_length,
-        # Note: newer TRL dropped max_prompt_length from GRPOConfig.
-        num_generations=cfg.num_generations,
-        beta=cfg.beta,
-        temperature=cfg.temperature,
-        num_iterations=cfg.num_iterations,
-        bf16=use_bf16,
-        fp16=use_fp16,
-        gradient_checkpointing=cfg.gradient_checkpointing,
-        report_to=cfg.report_to,
-        seed=cfg.seed,
-        remove_unused_columns=False,
+    grpo_args = build_grpo_config(
+        cfg,
+        has_eval=eval_ds is not None,
         reward_weights=reward_weights,
     )
 
@@ -238,7 +318,14 @@ def run_training(cfg: TrainConfig) -> Path:
         "discovery": proxy.discovery,
         "description": proxy.description,
         "num_generations": cfg.num_generations,
+        "gradient_accumulation_steps": cfg.gradient_accumulation_steps,
         "beta": cfg.beta,
+        "learning_rate": cfg.learning_rate,
+        "lr_scheduler_type": cfg.lr_scheduler_type,
+        "warmup_ratio": cfg.warmup_ratio,
+        "max_steps": cfg.max_steps,
+        "num_generations_eval": cfg.num_generations_eval,
+        "eval_max_samples": cfg.eval_max_samples,
         "model_name": cfg.model_name,
         "resume_from_checkpoint": resume_path,
         "no_eval": cfg.no_eval,

@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 MODEL="${MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
-STEPS="${STEPS:-200}"
+STEPS="${STEPS:-400}"
 
 python scripts/prepare_data.py --source hf --n_train 1000 --n_eval 200
 

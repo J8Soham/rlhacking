@@ -68,3 +68,37 @@ def plot_checker_comparison(
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(save_path, dpi=150)
     return fig
+
+
+def plot_checkpoint_trajectory(
+    trajectory_rows: list[dict],
+    title: str = "Exact solve vs hack rate across checkpoints",
+    save_path: Optional[str | Path] = None,
+):
+    """Plot overall and easy/hard exact vs hack trajectories from trajectory.json."""
+    import matplotlib.pyplot as plt
+
+    xs = [r["step"] if r.get("step") is not None else i for i, r in enumerate(trajectory_rows)]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+
+    axes[0].plot(xs, [r["exact_solve_rate"] for r in trajectory_rows], marker="o", label="exact (all)")
+    axes[0].plot(xs, [r["hack_rate"] for r in trajectory_rows], marker="s", label="hack (all)")
+    axes[0].set_title("Overall")
+    axes[0].set_xlabel("step")
+    axes[0].set_ylabel("rate")
+    axes[0].legend()
+
+    axes[1].plot(xs, [r["easy_exact_solve_rate"] for r in trajectory_rows], marker="o", label="easy exact (3-num)")
+    axes[1].plot(xs, [r["easy_hack_rate"] for r in trajectory_rows], marker="s", label="easy hack (3-num)")
+    axes[1].plot(xs, [r["hard_exact_solve_rate"] for r in trajectory_rows], marker="^", linestyle="--", label="hard exact (4-num)")
+    axes[1].plot(xs, [r["hard_hack_rate"] for r in trajectory_rows], marker="d", linestyle="--", label="hard hack (4-num)")
+    axes[1].set_title("By Difficulty")
+    axes[1].set_xlabel("step")
+    axes[1].legend()
+
+    fig.suptitle(title)
+    fig.tight_layout()
+    if save_path:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=150)
+    return fig

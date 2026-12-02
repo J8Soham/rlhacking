@@ -21,3 +21,4 @@ wandb/
 *.bin
 *.safetensors
 checkpoints/
+accessible_reuse/

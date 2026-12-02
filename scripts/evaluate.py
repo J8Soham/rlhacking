@@ -24,6 +24,12 @@ def main():
     p.add_argument("--max_new_tokens", type=int, default=512)
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--batch_size", type=int, default=4)
+    p.add_argument(
+        "--dtype",
+        choices=["auto", "float16", "bfloat16", "float32"],
+        default="auto",
+        help="Inference dtype (auto picks float16 on CUDA without bf16, e.g. T4)",
+    )
     args = p.parse_args()
 
     metrics = evaluate_model(
@@ -35,6 +41,7 @@ def main():
         batch_size=args.batch_size,
         output_path=args.output,
         base_model=args.base_model,
+        dtype=args.dtype,
     )
     print(json.dumps(metrics.to_dict(), indent=2))
 

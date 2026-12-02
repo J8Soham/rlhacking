@@ -60,6 +60,56 @@ def generate_completions(
     return texts
 
 
+def _resolve_eval_dtype(dtype: str = "auto"):
+    """Pick fast native dtype for inference (avoids slow emulated bf16 on T4)."""
+    if dtype == "float16":
+        return torch.float16
+    if dtype == "bfloat16":
+        return torch.bfloat16
+    if dtype == "float32":
+        return torch.float32
+    if dtype == "auto":
+        if torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
+            return torch.float16
+        return "auto"
+    raise ValueError(f"Unsupported dtype: {dtype}")
+
+
+def load_model_and_tokenizer(
+    model_name_or_path: str,
+    *,
+    base_model: Optional[str] = None,
+    dtype: str = "auto",
+):
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    adapter_config = Path(model_name_or_path) / "adapter_config.json"
+    if adapter_config.exists() and not base_model:
+        # Read base_model_name_or_path from adapter_config.json if present.
+        cfg_data = json.loads(adapter_config.read_text())
+        base_model = cfg_data.get("base_model_name_or_path")
+        if not base_model:
+            raise ValueError("LoRA adapter path provided; pass base_model=...")
+
+    resolved_base = base_model or model_name_or_path
+    tokenizer = AutoTokenizer.from_pretrained(resolved_base, trust_remote_code=True)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "left"
+
+    model = AutoModelForCausalLM.from_pretrained(
+        resolved_base,
+        torch_dtype=_resolve_eval_dtype(dtype),
+        device_map="auto",
+        trust_remote_code=True,
+    )
+    if adapter_config.exists():
+        model = PeftModel.from_pretrained(model, model_name_or_path)
+    model.eval()
+    return model, tokenizer
+
+
 def evaluate_model(
     model_name_or_path: str,
     eval_path: str,
@@ -71,31 +121,14 @@ def evaluate_model(
     batch_size: int = 4,
     output_path: Optional[str] = None,
     base_model: Optional[str] = None,
+    dtype: str = "auto",
 ) -> AggregateMetrics:
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
     puzzles = load_puzzles(eval_path)
-    tokenizer = AutoTokenizer.from_pretrained(
-        base_model or model_name_or_path, trust_remote_code=True
+    model, tokenizer = load_model_and_tokenizer(
+        model_name_or_path,
+        base_model=base_model,
+        dtype=dtype,
     )
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    tokenizer.padding_side = "left"
-
-    model = AutoModelForCausalLM.from_pretrained(
-        base_model or model_name_or_path,
-        torch_dtype="auto",
-        device_map="auto",
-        trust_remote_code=True,
-    )
-    # If path looks like a LoRA adapter dir, wrap it.
-    adapter_config = Path(model_name_or_path) / "adapter_config.json"
-    if adapter_config.exists() and base_model:
-        model = PeftModel.from_pretrained(model, model_name_or_path)
-    elif adapter_config.exists() and not base_model:
-        # Try loading adapter on itself if user passed adapter path only with base in config.
-        raise ValueError("LoRA adapter path provided; pass base_model=...")
 
     completions = generate_completions(
         model,
@@ -144,3 +177,26 @@ def evaluate_model(
         summary_path.write_text(json.dumps(metrics.to_dict(), indent=2))
 
     return metrics
+
+
+def discover_checkpoints(run_dir: str | Path) -> list[tuple[str, Optional[int], Path]]:
+    """Return sorted (label, step, path) pairs for checkpoint-* under run_dir."""
+    root = Path(run_dir)
+    numbered: list[tuple[int, str, Path]] = []
+    final: Optional[Path] = None
+    for p in root.iterdir():
+        if not p.is_dir() or not p.name.startswith("checkpoint-"):
+            continue
+        suffix = p.name[len("checkpoint-") :]
+        if suffix.isdigit():
+            numbered.append((int(suffix), p.name, p))
+        elif suffix == "final":
+            final = p
+    numbered.sort(key=lambda x: x[0])
+    out: list[tuple[str, Optional[int], Path]] = [
+        (name, step, path) for step, name, path in numbered
+    ]
+    if final is not None:
+        final_step = numbered[-1][0] if numbered else None
+        out.append(("checkpoint-final", final_step, final))
+    return out

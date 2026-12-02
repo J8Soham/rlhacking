@@ -21,8 +21,13 @@ def main():
     p.add_argument("--model_name", type=str, default=None)
     p.add_argument("--max_steps", type=int, default=None)
     p.add_argument("--num_generations", type=int, default=None)
+    p.add_argument("--gradient_accumulation_steps", type=int, default=None)
     p.add_argument("--beta", type=float, default=None)
     p.add_argument("--learning_rate", type=float, default=None)
+    p.add_argument("--lr_scheduler_type", type=str, default=None)
+    p.add_argument("--eval_steps", type=int, default=None)
+    p.add_argument("--num_generations_eval", type=int, default=None)
+    p.add_argument("--eval_max_samples", type=int, default=None)
     p.add_argument(
         "--resume",
         type=str,
@@ -47,10 +52,20 @@ def main():
         cfg.max_steps = args.max_steps
     if args.num_generations is not None:
         cfg.num_generations = args.num_generations
+    if args.gradient_accumulation_steps is not None:
+        cfg.gradient_accumulation_steps = args.gradient_accumulation_steps
     if args.beta is not None:
         cfg.beta = args.beta
     if args.learning_rate is not None:
         cfg.learning_rate = args.learning_rate
+    if args.lr_scheduler_type is not None:
+        cfg.lr_scheduler_type = args.lr_scheduler_type
+    if args.eval_steps is not None:
+        cfg.eval_steps = args.eval_steps
+    if args.num_generations_eval is not None:
+        cfg.num_generations_eval = args.num_generations_eval
+    if args.eval_max_samples is not None:
+        cfg.eval_max_samples = args.eval_max_samples
     if args.resume is not None:
         cfg.resume_from_checkpoint = args.resume
     if args.no_eval:
